@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services - Attendance System</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+        .hover-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        /* Animation */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.5s ease-out; }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow-sm fixed w-full z-50 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                
+                <div class="flex items-center cursor-pointer" onclick="window.location.href='index.html'">
+                    <i class="fa-solid fa-clipboard-user text-indigo-600 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight text-indigo-900">Attendance</span>
+                </div>
+
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="index.html" class="text-gray-600 hover:text-indigo-600 font-medium transition">Home</a>
+                    <a href="about.html" class="text-gray-600 hover:text-indigo-600 font-medium transition">About</a>
+                    <a href="services.html" class="text-indigo-600 font-bold bg-indigo-50 px-3 py-1 rounded-lg transition">Services</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-indigo-600 font-medium transition">Contact</a>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobileMenuBtn" class="text-gray-600 hover:text-indigo-600 focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-100 px-4 pt-2 pb-4 shadow-lg">
+            <a href="index.html" class="block py-3 text-gray-700 hover:text-indigo-600 border-b">Home</a>
+            <a href="about.html" class="block py-3 text-gray-700 hover:text-indigo-600 border-b">About</a>
+            <a href="services.html" class="block py-3 text-indigo-600 font-bold bg-indigo-50 rounded px-2">Services</a>
+            <a href="contact.html" class="block py-3 text-gray-700 hover:text-indigo-600">Contact</a>
+        </div>
+    </nav>
+
+    <div class="pt-32 pb-16 bg-indigo-900 text-white text-center rounded-b-[3rem] shadow-xl relative overflow-hidden">
+        <div class="relative z-10 animate-fade">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Our Premium Services</h1>
+            <p class="text-indigo-200 text-lg max-w-2xl mx-auto px-4">
+                We provide a complete digital ecosystem for managing academic attendance, reporting, and analysis.
+            </p>
+        </div>
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full translate-x-20 -translate-y-20"></div>
+        <div class="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -translate-x-10 translate-y-10"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-10 pb-20 relative z-20">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-fade">
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 text-2xl mb-6">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Real-time Tracking</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Attendance is updated instantly in the database. No lag, no data loss. Students can see their status immediately.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 text-2xl mb-6">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Class Management</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Teachers can create classes, add students, and manage schedules easily. Supports multiple batches and subjects.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-2xl mb-6">
+                    <i class="fa-solid fa-file-excel"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">One-Click Export</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Generate detailed monthly or semester-wise attendance reports in Excel (.xlsx) format for official use.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center text-red-600 text-2xl mb-6">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Admin Panel</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    A powerful dashboard for Admins to monitor total students, teachers, and broadcast notices to everyone.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl mb-6">
+                    <i class="fa-solid fa-lock"></i> </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Cloud Security</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Your data is safe with Google Firebase. Encrypted storage and secure authentication ensure privacy.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-card">
+                <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-2xl mb-6">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">APK Ready</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Designed to work perfectly as a Mobile App (APK). Responsive UI adapts to any screen size instantly.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="bg-white py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Ready to simplify attendance?</h2>
+            <p class="text-gray-500 mb-8">Join hundreds of students and teachers managing their academic life smarter.</p>
+            <a href="index.html" class="inline-block bg-indigo-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-indigo-700 transition transform hover:-translate-y-1">
+                Get Started Now
+            </a>
+        </div>
+    </div>
+
+    <footer class="bg-gray-50 border-t py-8 text-center mt-auto">
+        <p class="text-gray-500 text-sm">&copy; 2026 Attendance Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
+
+</body>
+</html>

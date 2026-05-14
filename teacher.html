@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+        .hidden-screen { display: none !important; }
+        
+        /* Attendance Buttons Styles */
+        .btn-att { transition: all 0.2s; }
+        .active-p { background-color: #22c55e; color: white; border-color: #22c55e; }
+        .active-a { background-color: #ef4444; color: white; border-color: #ef4444; }
+        
+        /* Nav Active State */
+        .nav-active { color: #4f46e5; background-color: #eef2ff; border-right: 3px solid #4f46e5; }
+        .mobile-nav-active { color: #4f46e5; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="loadingScreen" class="fixed inset-0 bg-white z-[100] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-indigo-600 mb-4"></div>
+        <p class="text-gray-500 font-medium">Checking Profile...</p>
+    </div>
+
+    <div id="profileSetupScreen" class="min-h-screen flex items-center justify-center p-6 hidden-screen bg-gray-50">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <div class="text-center mb-6">
+                <i class="fa-solid fa-user-tie text-4xl text-indigo-600 mb-2"></i>
+                <h1 class="text-2xl font-bold text-indigo-900">Teacher Profile</h1>
+                <p class="text-gray-500 text-sm">One time setup</p>
+            </div>
+            <form id="profileForm" class="space-y-4">
+                <input type="text" id="collegeName" placeholder="College Name" required class="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="text" id="teacherName" placeholder="Full Name" required class="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="email" id="teacherEmail" readonly class="w-full p-3 border rounded-xl bg-gray-200 text-gray-600 cursor-not-allowed font-medium">
+                <input type="tel" id="teacherMobile" placeholder="Mobile Number" required class="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="text" id="department" placeholder="Department" required class="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 shadow-lg mt-2 transition">Save & Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboardScreen" class="hidden-screen min-h-screen flex flex-col md:flex-row">
+        
+        <aside class="hidden md:flex flex-col w-64 bg-white h-screen fixed left-0 top-0 border-r border-gray-200 z-50">
+            <div class="p-6 flex items-center gap-3 border-b border-gray-100">
+                <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-gray-800 leading-tight">Attendance</h1>
+                    <p class="text-xs text-gray-500">System</p>
+                </div>
+            </div>
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="switchTab('home')" id="deskNavHome" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 rounded-lg hover:bg-gray-50 transition nav-active">
+                    <i class="fa-solid fa-house w-5"></i> <span class="font-medium">Dashboard</span>
+                </button>
+                <button onclick="switchTab('attendance')" id="deskNavAttendance" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fa-solid fa-user-check w-5"></i> <span class="font-medium">Take Attendance</span>
+                </button>
+                <button onclick="switchTab('classes')" id="deskNavClasses" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fa-solid fa-users w-5"></i> <span class="font-medium">Manage Classes</span>
+                </button>
+                <button onclick="switchTab('reports')" id="deskNavReports" class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fa-solid fa-clock-rotate-left w-5"></i> <span class="font-medium">History & Reports</span>
+                </button>
+                <!-- nishant -->
+                 <button onclick="window.location.href='index.html'" id="deskNavHome"
+class="w-full flex items-center gap-3 px-4 py-3 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+  <i class="fa-solid fa-house w-5"></i>
+  <span class="font-medium">Home</span>
+</button>
+
+
+                <!-- nishant -->
+            </nav>
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="logout()" class="w-full flex items-center gap-2 justify-center px-4 py-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition text-sm font-medium">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 md:ml-64 bg-f8fafc min-h-screen flex flex-col">
+            
+            <header class="md:hidden bg-white sticky top-0 z-40 shadow-sm px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user text-indigo-600 text-xl"></i>
+                    <h1 class="font-bold text-lg text-gray-800">Teacher Panel</h1>
+                </div>
+                <button onclick="logout()" class="text-red-500 bg-red-50 p-2 rounded-full">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </header>
+
+            <div class="p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6 pb-24 md:pb-8">
+
+                <div id="tabHome" class="space-y-6 animate-[fadeIn_0.3s]">
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl md:text-3xl font-bold mb-1">Welcome Back!</h2>
+                            <p class="text-indigo-100 text-sm md:text-base opacity-90">Manage your classes efficiently.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="switchTab('attendance')" class="bg-white text-indigo-600 px-5 py-2.5 rounded-xl font-bold text-sm shadow hover:bg-gray-100 transition">Take Attendance</button>
+                            <button onclick="switchTab('classes')" class="bg-indigo-500 border border-indigo-400 text-white px-5 py-2.5 rounded-xl font-bold text-sm">Manage Classes</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center">
+                            <span class="text-xs text-gray-500 uppercase font-bold tracking-wider">Total Students</span>
+                            <h3 id="statTotalStudents" class="text-3xl font-bold text-gray-800 mt-2">0</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center">
+                            <span class="text-xs text-gray-500 uppercase font-bold tracking-wider">My Classes</span>
+                            <h3 id="statTotalClasses" class="text-3xl font-bold text-indigo-600 mt-2">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabClasses" class="hidden-screen space-y-6 animate-[fadeIn_0.3s]">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-xl text-gray-800 mb-6">Create New Class</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <input type="text" id="newClassName" placeholder="Class Name (e.g. BCA Sem 4)" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input type="text" id="newSubjectName" placeholder="Subject Name (e.g. Java)" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-xs font-bold text-gray-500 ml-1 mb-1 block">Student Names (Paste list or comma separated)</label>
+                            <textarea id="newStudentNames" rows="6" placeholder="Amit Kumar&#10;Rahul Singh&#10;Priya Sharma" class="w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-mono text-sm"></textarea>
+                        </div>
+                        <button onclick="createClass()" class="w-full md:w-auto bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 shadow-lg transition">Save Class</button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 class="font-bold text-xl text-gray-800 mb-4">Your Classes</h3>
+                        <div id="classListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <p class="col-span-full text-center text-gray-400 py-8">No classes created yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabAttendance" class="hidden-screen space-y-6 animate-[fadeIn_0.3s]">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-4 z-30">
+                        <h3 class="font-bold text-lg mb-4 text-gray-700">Attendance for Today</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <select id="attClassSelect" class="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none" onchange="loadStudentsForAttendance()">
+                                <option value="">Select Class</option>
+                            </select>
+                            <div class="relative">
+                                <input type="date" id="attDate" class="w-full p-3 border rounded-xl bg-gray-100 text-gray-500 font-bold cursor-not-allowed outline-none" readonly>
+                                <span class="absolute right-3 top-3 text-xs text-red-500 font-semibold bg-white px-1">Today Only</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="attendanceArea" class="hidden">
+                        <div class="flex justify-between items-center mb-2 px-1">
+                            <span class="text-sm font-bold text-gray-500">Student List</span>
+                            <span class="text-xs bg-indigo-50 text-indigo-600 px-2 py-1 rounded border border-indigo-100">Only P/A Allowed</span>
+                        </div>
+                        <div id="studentListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pb-20 md:pb-0"></div>
+                        <div class="fixed bottom-20 left-0 w-full px-4 md:static md:p-0 md:mt-6 z-40">
+                            <button onclick="saveAttendance()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-xl hover:bg-indigo-700 flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up text-xl"></i> Save Attendance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabReports" class="hidden-screen space-y-6 animate-[fadeIn_0.3s]">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 min-h-[500px]">
+                        <h3 class="font-bold text-xl text-gray-800 mb-6">Attendance History & Export</h3>
+                        <div class="flex flex-col md:flex-row gap-3 mb-6">
+                            <select id="histClassSelect" class="w-full md:w-1/3 p-3 border rounded-xl bg-gray-50 outline-none">
+                                <option value="">Select Class</option>
+                            </select>
+                            <button onclick="fetchHistory()" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition">View History</button>
+                        </div>
+                        <div class="overflow-hidden rounded-xl border border-gray-200 mb-6">
+                            <table class="w-full text-sm text-left text-gray-600">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                                    <tr>
+                                        <th class="px-6 py-4">Date</th>
+                                        <th class="px-6 py-4">Summary</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-gray-100">
+                                    <tr><td colspan="2" class="text-center py-8 text-gray-400">Select a class to view history.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button onclick="exportReport()" class="w-full md:w-auto bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 flex items-center justify-center gap-2 shadow-md transition">
+                            <i class="fa-solid fa-file-excel text-lg"></i> Download Detailed Excel Report
+                        </button>
+                        <p class="text-xs text-gray-400 mt-2 text-center md:text-left">* Exports format: Student Name | Dates... | Total Class | Present | %</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 flex justify-around py-2 z-50 pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <button onclick="switchTab('home')" id="mobNavHome" class="flex flex-col items-center p-2 text-gray-400 mobile-nav-active">
+                <i class="fa-solid fa-house text-xl mb-1"></i><span class="text-[10px] font-bold">Home</span>
+            </button>
+            <button onclick="switchTab('attendance')" id="mobNavAttendance" class="flex flex-col items-center p-2 text-gray-400">
+                <i class="fa-solid fa-user-check text-xl mb-1"></i><span class="text-[10px] font-bold">Atten.</span>
+            </button>
+            <button onclick="switchTab('classes')" id="mobNavClasses" class="flex flex-col items-center p-2 text-gray-400">
+                <i class="fa-solid fa-users text-xl mb-1"></i><span class="text-[10px] font-bold">Classes</span>
+            </button>
+            <button onclick="switchTab('reports')" id="mobNavReports" class="flex flex-col items-center p-2 text-gray-400">
+                <i class="fa-solid fa-clock-rotate-left text-xl mb-1"></i><span class="text-[10px] font-bold">History</span>
+            </button>
+        </nav>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, get, set, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSbpKhS3sUr7_MxAj1DLzUQKLOyIy3Dmc",
+            authDomain: "attendance-bf13c.firebaseapp.com",
+            databaseURL: "https://attendance-bf13c-default-rtdb.firebaseio.com",
+            projectId: "attendance-bf13c",
+            storageBucket: "attendance-bf13c.firebasestorage.app",
+            messagingSenderId: "603712682334",
+            appId: "1:603712682334:web:3cde642b2e8e69f1c077cf",
+            measurementId: "G-F7QKN7E1ZG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let teacherData = null;
+        let myClasses = {};
+
+        const screens = {
+            loading: document.getElementById('loadingScreen'),
+            profile: document.getElementById('profileSetupScreen'),
+            dashboard: document.getElementById('dashboardScreen')
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await checkProfile();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        async function checkProfile() {
+            try {
+                const userRef = ref(db, 'teachers/' + currentUser.uid);
+                const snapshot = await get(userRef);
+                
+                if (snapshot.exists() && snapshot.val().profile) {
+                    teacherData = snapshot.val();
+                    loadDashboard();
+                } else {
+                    showScreen('profile');
+                    if(currentUser.email) {
+                        document.getElementById('teacherEmail').value = currentUser.email;
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                showScreen('profile');
+            }
+        }
+
+        function showScreen(name) {
+            Object.values(screens).forEach(el => el.classList.add('hidden-screen'));
+            screens[name].classList.remove('hidden-screen');
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const profile = {
+                college: document.getElementById('collegeName').value,
+                name: document.getElementById('teacherName').value,
+                email: currentUser.email,
+                mobile: document.getElementById('teacherMobile').value,
+                department: document.getElementById('department').value
+            };
+            showScreen('loading');
+            await update(ref(db, 'teachers/' + currentUser.uid + '/profile'), profile);
+            teacherData = { profile };
+            loadDashboard();
+        });
+
+        function loadDashboard() {
+            showScreen('dashboard');
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('attDate');
+            dateInput.value = today;
+            dateInput.min = today;
+            dateInput.max = today;
+
+            if (!history.state) history.replaceState({ tab: 'home' }, '', '#home');
+
+            const classesRef = ref(db, 'teachers/' + currentUser.uid + '/classes');
+            onValue(classesRef, (snapshot) => {
+                myClasses = snapshot.val() || {};
+                updateUI();
+            });
+        }
+
+        function updateUI() {
+            renderClassList();
+            renderDropdowns();
+            const classCount = Object.keys(myClasses).length;
+            let studentCount = 0;
+            Object.values(myClasses).forEach(c => studentCount += (c.students ? c.students.length : 0));
+            document.getElementById('statTotalClasses').innerText = classCount;
+            document.getElementById('statTotalStudents').innerText = studentCount;
+        }
+
+        window.createClass = async () => {
+            const name = document.getElementById('newClassName').value;
+            const subject = document.getElementById('newSubjectName').value;
+            const studentsStr = document.getElementById('newStudentNames').value;
+
+            if(!name || !subject || !studentsStr) return alert("Fill all details!");
+            const students = studentsStr.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+            if(students.length === 0) return alert("Invalid students list");
+
+            const classId = Date.now().toString();
+            await update(ref(db, `teachers/${currentUser.uid}/classes/${classId}`), {
+                id: classId, name, subject, students
+            });
+            alert("Class Created!");
+            document.getElementById('newClassName').value = '';
+            document.getElementById('newSubjectName').value = '';
+            document.getElementById('newStudentNames').value = '';
+        };
+
+        window.deleteClass = async (classId) => {
+            if(confirm("Delete this class?")) {
+                await remove(ref(db, `teachers/${currentUser.uid}/classes/${classId}`));
+            }
+        };
+
+        function renderClassList() {
+            const container = document.getElementById('classListContainer');
+            container.innerHTML = '';
+            if(Object.keys(myClasses).length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center text-gray-400 py-8">No classes yet.</p>';
+                return;
+            }
+            Object.values(myClasses).forEach(cls => {
+                container.innerHTML += `
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-800">${cls.name}</h4>
+                            <p class="text-sm text-indigo-600 font-medium">${cls.subject}</p>
+                            <p class="text-xs text-gray-400 mt-1">${cls.students.length} Students</p>
+                        </div>
+                        <button onclick="deleteClass('${cls.id}')" class="w-10 h-10 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>`;
+            });
+        }
+
+        function renderDropdowns() {
+            let opts = '<option value="">Select Class</option>';
+            Object.values(myClasses).forEach(cls => {
+                opts += `<option value="${cls.id}">${cls.name}</option>`;
+            });
+            document.getElementById('attClassSelect').innerHTML = opts;
+            document.getElementById('histClassSelect').innerHTML = opts;
+        }
+
+        // ATTENDANCE - ONLY P & A
+        window.loadStudentsForAttendance = async () => {
+            const classId = document.getElementById('attClassSelect').value;
+            const date = document.getElementById('attDate').value; 
+            const area = document.getElementById('attendanceArea');
+            const container = document.getElementById('studentListContainer');
+
+            if(!classId) { area.classList.add('hidden'); return; }
+
+            area.classList.remove('hidden');
+            container.innerHTML = '<div class="col-span-full text-center py-4"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 inline-block"></div></div>';
+
+            const attRef = ref(db, `attendance/${currentUser.uid}/${date}/${classId}`);
+            const snap = await get(attRef);
+            const existing = snap.val() || {};
+            const students = myClasses[classId].students || [];
+
+            container.innerHTML = '';
+            students.forEach((std, idx) => {
+                const status = existing[std] || 'P'; // Default Present
+                const getStyle = (type) => status === type ? 
+                    (type==='P'?'active-p':type==='A'?'active-a':'') : 
+                    'bg-white text-gray-400 border border-gray-200 hover:bg-gray-50';
+
+                // Removed C and H buttons here
+                container.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-between gap-3 student-row" data-name="${std}">
+                        <div class="flex items-center gap-3">
+                            <span class="h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-700 font-bold text-sm">${idx+1}</span>
+                            <span class="font-bold text-gray-700 truncate">${std}</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <button onclick="setStatus(this, 'P')" class="btn-att ${getStyle('P')} flex-1 py-2 rounded-lg font-bold text-sm">P</button>
+                            <button onclick="setStatus(this, 'A')" class="btn-att ${getStyle('A')} flex-1 py-2 rounded-lg font-bold text-sm">A</button>
+                        </div>
+                    </div>`;
+            });
+
+            document.querySelectorAll('.student-row').forEach(row => {
+                row.setAttribute('data-status', existing[row.getAttribute('data-name')] || 'P');
+            });
+        };
+
+        window.setStatus = (btn, status) => {
+            const parent = btn.parentElement;
+            const row = parent.parentElement;
+            row.setAttribute('data-status', status);
+            Array.from(parent.children).forEach(b => {
+                b.className = 'btn-att bg-white text-gray-400 border border-gray-200 hover:bg-gray-50 flex-1 py-2 rounded-lg font-bold text-sm';
+            });
+            const styles = { P: 'active-p', A: 'active-a' };
+            btn.className = `btn-att ${styles[status]} flex-1 py-2 rounded-lg font-bold text-sm shadow-md transform scale-105`;
+        };
+
+        window.saveAttendance = async () => {
+            const classId = document.getElementById('attClassSelect').value;
+            const date = document.getElementById('attDate').value;
+            if(!classId) return;
+
+            let data = {};
+            let stats = {P:0, A:0};
+            document.querySelectorAll('.student-row').forEach(row => {
+                const name = row.getAttribute('data-name');
+                const st = row.getAttribute('data-status');
+                data[name] = st;
+                if(st === 'P') stats.P++;
+                if(st === 'A') stats.A++;
+            });
+
+            await set(ref(db, `attendance/${currentUser.uid}/${date}/${classId}`), data);
+            alert(`Saved! Present: ${stats.P}, Absent: ${stats.A}`);
+            switchTab('home');
+        };
+
+        // HISTORY VIEW
+        window.fetchHistory = async () => {
+            const classId = document.getElementById('histClassSelect').value;
+            const tbody = document.getElementById('historyTableBody');
+            
+            if(!classId) return alert("Select a class");
+            tbody.innerHTML = '<tr><td colspan="2" class="text-center py-6">Loading...</td></tr>';
+
+            const attRef = ref(db, `attendance/${currentUser.uid}`);
+            const snap = await get(attRef);
+            
+            if(!snap.exists()) {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center py-6 text-gray-400">No history found.</td></tr>';
+                return;
+            }
+
+            const data = snap.val();
+            tbody.innerHTML = '';
+            let found = false;
+
+            Object.keys(data).sort().reverse().forEach(date => {
+                if(data[date][classId]) {
+                    found = true;
+                    const records = data[date][classId];
+                    const vals = Object.values(records);
+                    const p = vals.filter(x => x === 'P').length;
+                    const a = vals.filter(x => x === 'A').length;
+
+                    tbody.innerHTML += `
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium text-gray-900">${date}</td>
+                            <td class="px-6 py-4">
+                                <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold mr-2">P: ${p}</span>
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">A: ${a}</span>
+                            </td>
+                        </tr>`;
+                }
+            });
+            if(!found) tbody.innerHTML = '<tr><td colspan="2" class="text-center py-6 text-gray-400">No records for this class.</td></tr>';
+        };
+
+        // UPDATED EXCEL EXPORT LOGIC
+        window.exportReport = async () => {
+            const classId = document.getElementById('histClassSelect').value;
+            if(!classId) return alert("Select Class");
+
+            // 1. Fetch All Attendance
+            const attRef = ref(db, `attendance/${currentUser.uid}`);
+            const snap = await get(attRef);
+            if(!snap.exists()) return alert("No Data Found");
+            const data = snap.val();
+
+            // 2. Identify Dates relevant to this class
+            let relevantDates = [];
+            Object.keys(data).sort().forEach(date => {
+                if(data[date][classId]) {
+                    relevantDates.push(date);
+                }
+            });
+
+            if(relevantDates.length === 0) return alert("No attendance history for this class");
+
+            // 3. Identify Students
+            const students = myClasses[classId].students || [];
+
+            // 4. Construct Table Data (Matrix)
+            let tableData = [];
+
+            students.forEach(std => {
+                let row = { "Student Name": std };
+                let presentCount = 0;
+                let totalClassCount = 0;
+
+                relevantDates.forEach(date => {
+                    const status = data[date][classId][std] || "-"; // '-' if record missing
+                    row[date] = status.toUpperCase();
+                    
+                    if(status !== '-') {
+                        totalClassCount++;
+                        if(status === 'P') presentCount++;
+                    }
+                });
+
+                row["Total Class"] = totalClassCount;
+                row["Total Present"] = presentCount;
+                const percentage = totalClassCount > 0 ? Math.round((presentCount / totalClassCount) * 100) : 0;
+                row["Total Percentage"] = percentage + "%";
+
+                tableData.push(row);
+            });
+
+            // 5. Generate Excel
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(tableData);
+            XLSX.utils.book_append_sheet(wb, ws, "Attendance Report");
+            XLSX.writeFile(wb, `Report_${myClasses[classId].name}.xlsx`);
+        };
+
+        window.switchTab = (tabName, pushToHistory = true) => {
+            ['home', 'attendance', 'classes', 'reports'].forEach(t => {
+                document.getElementById('tab' + capitalize(t)).classList.add('hidden-screen');
+                const dNav = document.getElementById('deskNav' + capitalize(t));
+                if(dNav) { dNav.classList.remove('nav-active', 'bg-indigo-50', 'text-indigo-600'); dNav.classList.add('text-gray-600'); }
+                const mNav = document.getElementById('mobNav' + capitalize(t));
+                if(mNav) mNav.classList.remove('mobile-nav-active');
+            });
+
+            document.getElementById('tab' + capitalize(tabName)).classList.remove('hidden-screen');
+            const activeD = document.getElementById('deskNav' + capitalize(tabName));
+            if(activeD) { activeD.classList.add('nav-active', 'bg-indigo-50', 'text-indigo-600'); activeD.classList.remove('text-gray-600'); }
+            const activeM = document.getElementById('mobNav' + capitalize(tabName));
+            if(activeM) activeM.classList.add('mobile-nav-active');
+
+            if (pushToHistory) history.pushState({ tab: tabName }, '', `#${tabName}`);
+        };
+
+        window.onpopstate = (event) => {
+            if (event.state && event.state.tab) switchTab(event.state.tab, false);
+            else switchTab('home', false);
+        };
+
+        function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+        window.logout = () => signOut(auth).then(() => window.location.href = "index.html");
+    </script>
+</body>
+</html>
